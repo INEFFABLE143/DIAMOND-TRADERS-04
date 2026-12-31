@@ -1,0 +1,26 @@
+{
+  "name": "diamond-traders-v3-(1)",
+  "version": "1.0.0",
+  "description": "",
+  "main": "orders.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/INEFFABLE143/DIAMOND-TRADERS-04.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/INEFFABLE143/DIAMOND-TRADERS-04/issues"
+  },
+  "homepage": "https://github.com/INEFFABLE143/DIAMOND-TRADERS-04#readme",
+  "dependencies": {
+    "package1": "^0.0.0",
+    "package2": "^1.0.0"
+  }
+}

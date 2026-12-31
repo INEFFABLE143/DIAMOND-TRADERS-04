@@ -7,7 +7,7 @@ const db = new Pool({ connectionString: DATABASE_URL });
 db.on('error', e => console.error(e.message)); // Neon closes idle connections
 
 // Only these files are public. Never serve the whole folder.
-const PUBLIC = ['index.html', 'admin.html', 'track.html', 'orders.html', 'style.css', 'shop.css', 'shop.js', 'admin.css', 'qr.png', 'common.js', 'sw.js', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'browserconfig.xml'];
+const PUBLIC = ['index.html', 'admin.html', 'track.html', 'orders.html', 'shop.css', 'shop.js', 'admin.css', 'qr.png', 'common.js', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.xml': 'application/xml' };
 
 async function setup() {
@@ -24,10 +24,11 @@ const body = (req, max) => new Promise((ok, no) => {
 const hash = s => crypto.createHash('sha256').update(String(s)).digest();
 const allowed = req => crypto.timingSafeEqual(hash(req.headers['x-password']), hash(ADMIN_PASSWORD));
 
+const fails = new Map(); // wrong password tries per visitor
 async function handle(req, res) {
   const url = req.url.split('?')[0], file = url === '/' ? 'index.html' : url.slice(1);
   if (url.startsWith('/api/') && await orders.handle(req, res, url, body, allowed)) return;
-  if (req.method === 'GET') {
+  if (req.method === 'GET' || req.method === 'HEAD') {
     if (file === 'products.json') {
       const { rows: [r] } = await db.query('SELECT version, products FROM catalog WHERE id = 1');
       return send(res, 200, JSON.stringify(r.products), 'application/json', { 'X-Version': r.version, 'Cache-Control': 'no-store' });
@@ -42,9 +43,12 @@ async function handle(req, res) {
       const data = r ? r.bytes : fs.existsSync(disk) ? fs.readFileSync(disk) : null;
       return data ? send(res, 200, data, TYPES[path.extname(img[1])] || 'image/jpeg', { 'Cache-Control': 'public, max-age=31536000, immutable' }) : send(res, 404, '');
     }
-    return PUBLIC.includes(file) || /^(icons|logos|ios|ios\/splash)\/[\w-]+\.(png|svg)$/.test(file) && fs.existsSync(path.join(__dirname, file)) ? send(res, 200, fs.readFileSync(path.join(__dirname, file)), TYPES[path.extname(file)]) : send(res, 404, 'Not found', 'text/plain');
+    return PUBLIC.includes(file) && fs.existsSync(path.join(__dirname, file)) ? send(res, 200, fs.readFileSync(path.join(__dirname, file)), TYPES[path.extname(file)]) : send(res, 404, 'Not found', 'text/plain');
   }
-  if (!allowed(req)) return send(res, 401, '{}');
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
+  const recent = (fails.get(ip) || []).filter(t => Date.now() - t < 9e5);
+  if (recent.length >= 8) return send(res, 429, '{}');
+  if (!allowed(req)) { fails.set(ip, [...recent, Date.now()]); return send(res, 401, '{}'); }
   if (req.method === 'POST' && url === '/api/image') {
     const bytes = await body(req, 1e6);
     const name = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 20) + '.jpg';

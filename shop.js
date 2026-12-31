@@ -58,6 +58,7 @@ document.onsubmit = async e => {
   try { const o = await post('api/order', d); mine = [...mine, { id: o.id, token: o.token }].slice(-20); put('dtOrders', mine); cart = {}; put('cart', cart); last = { id: o.id, wa: 'https://wa.me/919900029404?text=' + encodeURIComponent(`Order #${o.id}\nShop: ${d.shop}\nArea: ${d.area}\n\n${o.items}`) }; go('done') }
   catch (x) { b.disabled = false; alert(x === 429 ? 'Too many orders. Try again in an hour.' : 'Could not place the order. Check your details and internet.') }
 };
-fetch('products.json').then(r => r.json()).then(x => { P = x; for (const n in cart) if (!find(n) || find(n).o) delete cart[n]; const h = location.hash.slice(1); view = ['cart', 'orders', 'help'].includes(h) ? h : 'home'; draw(); load() }).catch(e => { console.error(e); v.textContent = 'DEBUG: ' + e.message })
+fetch('products.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json() }).then(x => { P = x; for (const n in cart) if (!find(n) || find(n).o) delete cart[n]; const h = location.hash.slice(1); view = ['cart', 'orders', 'help'].includes(h) ? h : 'home'; draw(); load() }).catch(e => { console.error(e); v.textContent = 'Could not load the shop. Check your internet and refresh.' })
+window.onhashchange = () => { const h = location.hash.slice(1) || 'home'; if (h !== view && ['home', 'cart', 'orders', 'help', 'done'].includes(h)) { view = h; draw() } };
 setInterval(load, 60000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

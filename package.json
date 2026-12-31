@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/INEFFABLE143/DIAMOND-TRADERS-04#readme",
   "dependencies": {
-    "package1": "^0.0.0",
-    "package2": "^1.0.0"
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0"
   }
 }

@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orders</title><link rel="stylesheet" href="admin.css">
+
+<body><p><a href="admin.html">← Products</a></p><h2>Orders and delivery</h2><form id="f" class="row"><input id="pw" type="password" placeholder="Admin password" required><button class="go">Show orders</button></form><p id="msg"></p><div id="list"></div>
+<script src="common.js"></script><script>
+const S={received:'Order received',confirmed:'Order confirmed',packed:'Packed',out:'Out for delivery',delayed:'Delivery delayed',postponed:'Delivery postponed',delivered:'Delivered',cancelled:'Cancelled'};
+const call=async(method,d)=>{const r=await fetch('api/orders',{method,headers:{'x-password':pw.value},body:d&&JSON.stringify(d)});if(!r.ok)throw r.status;return r.json()};
+const fail=e=>msg.textContent=e===401?'Wrong password.':e===429?'Too many wrong tries. Wait 15 minutes.':'Could not reach the server. Try again.';
+async function load(){try{const d=await call('GET');msg.textContent=d.length?'':'No orders yet.';list.innerHTML=d.map(o=>`<div class="row" data-id="${o.id}"><div><b>#${o.id} ${esc(o.shop)}</b>, ${esc(o.area)}<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> ${esc(o.address)}<br>${esc(o.payment)} ${esc(o.slot)}<br><small style="white-space:pre-line">${esc(o.items)}</small><br><small>${o.push?'Notifications on':'Notifications off'}</small></div>
+<select aria-label="Status">${Object.entries(S).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select><input type="date" value="${esc(o.date)}" aria-label="New delivery date"><input class="amt" placeholder="Bill amount ₹" value="${esc(o.amount)}"><input class="note" maxlength="200" placeholder="Note to customer" value="${esc(o.note)}"><button class="go">Update</button></div>`).join('')}catch(e){fail(e)}}
+f.onsubmit=e=>{e.preventDefault();load()};
+list.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.row');b.disabled=true;
+try{const x=await call('PATCH',{id:+r.dataset.id,status:r.querySelector('select').value,date:r.querySelector('[type=date]').value,note:r.querySelector('.note').value,amount:r.querySelector('.amt').value});msg.textContent=`Order #${r.dataset.id} updated. `+(x.notified?'Notification sent.':'No notification sent; tell the customer on WhatsApp.');b.textContent='Updated'}catch(e){fail(e)}b.disabled=false};
+</script></html>

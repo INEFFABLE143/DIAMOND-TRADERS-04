@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1534a0">
+<meta name="msapplication-TileColor" content="#1534a0">
+<meta name="msapplication-config" content="browserconfig.xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diamond Traders">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="icon" type="image/png" sizes="24x24" href="icons/icon-24.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+
+<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.png">
+
+
+
+
+
+
+
+
+<link rel="apple-touch-icon" sizes="57x57" href="ios/apple-touch-57.png"><link rel="apple-touch-icon" sizes="60x60" href="ios/apple-touch-60.png"><link rel="apple-touch-icon" sizes="72x72" href="ios/apple-touch-72.png"><link rel="apple-touch-icon" sizes="76x76" href="ios/apple-touch-76.png"><link rel="apple-touch-icon" sizes="114x114" href="ios/apple-touch-114.png"><link rel="apple-touch-icon" sizes="144x144" href="ios/apple-touch-144.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-1536x2048.png"><link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-2048x2732.png"><link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-640x1136.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-750x1334.png"><title>Diamond Traders admin</title><link rel="stylesheet" href="admin.css">
+
+<body><p><a href="orders.html">Orders and delivery status →</a></p><h2>Manage products</h2><p>Changes are saved on this device. To show them to customers, tap Publish to website.</p>
+<p><button class="go" id="new">Add new product</button></p><datalist id="types"></datalist><datalist id="brands"></datalist>
+<div class="top"><input id="q" type="search" placeholder="Search name, brand or type"><div class="chips"><label><input type="checkbox" id="nop"> Only without photo</label><button id="sync">Sync catalog photos</button><button id="reset">Discard my changes</button></div></div>
+<div id="list"></div><input type="file" id="one" accept="image/*" hidden>
+<dialog id="ed"><h3 id="eh"></h3>
+<div id="prev"></div>
+<div class="chips"><button id="cam">Take photo</button><button id="gal">Choose from gallery</button><button id="nophoto">Remove photo</button></div>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" hidden>
+<label>Product name<input id="en"></label><label>Brand<input id="eb" list="brands"></label><label>Type<input id="et" list="types"></label><label>MRP<input id="em" placeholder="₹5"></label><label>Our wholesale rate (customers can see it)<input id="ew" placeholder="Leave empty to hide"></label>
+<label>Sold by<select id="eu"></select></label><label>Show on home page<select id="ef"><option value="">No</option><option value="new">New arrivals</option><option value="offer">Offers</option></select></label>
+<label class="tick"><input type="checkbox" id="eo"> Out of stock</label>
+<h3>Varieties of this product</h3><div id="vars"></div>
+<input id="vq" type="search" placeholder="Search a product to mark as a variety"><div id="vres"></div>
+<p><button id="addv">Save and add a new variety</button></p>
+<p class="chips"><button class="go" id="ok">Save product</button><button id="cancel">Cancel</button><button id="del">Delete product</button></p></dialog>
+<div class="bar"><button class="go" id="dl">Publish to website</button> <button id="bk">Download backup</button></div>
+<script src="common.js"></script><script>
+let P=[],cur,db;types.innerHTML=TYPES.map(t=>`<option value="${esc(t)}">`).join('');
+const store=m=>db.transaction('d',m).objectStore('d');
+const save=()=>{if(db)store('readwrite').put(P,'p').onerror=()=>alert('Could not save on this device. Publish to website now.')};
+function draw(){const s=q.value.toLowerCase();list.innerHTML=P.map((p,i)=>{if(!(p.n+' '+p.b+' '+p.t).toLowerCase().includes(s)||(nop.checked&&p.img))return'';const k=p.g?P.filter(x=>x.g===p.g).length:0;return`<div class="row"><button data-ph="${i}" aria-label="Change photo">${pic(p)}</button><div>${esc(p.n)}<br><small>${esc(p.b)}, ${esc(p.t)}${k>1?`, ${k} varieties`:''}${p.o?', out of stock':''}</small></div><input data-i="${i}" value="${esc(p.m)}" placeholder="MRP" style="width:90px"><button data-e="${i}">Edit</button></div>`}).join('')}
+const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,420/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)};
+let E,img,V;
+function open_(p,base){E=p;img=p?p.img:'';const v=p||base||{};eh.textContent=p?'Edit product':'New product';en.value=v.n||'';eb.value=v.b||'';et.value=v.t||'';em.value=v.m||'';ew.value=v.w||'';eu.innerHTML='<option value="">Guess from name</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');eu.value=v.u||'';ef.value=p?p.f||'':'';eo.checked=!!(p&&p.o);
+V=new Set(p&&p.g?P.filter(x=>x!==p&&x.g===p.g):base?P.filter(x=>x===base||(base.g&&x.g===base.g)):[]);
+del.hidden=!p;vq.value='';brands.innerHTML=[...new Set(P.map(x=>x.b))].sort().map(b=>`<option value="${esc(b)}">`).join('');paint();vars_();if(!ed.open)ed.showModal();ed.scrollTop=0}
+function paint(){prev.innerHTML=pic({img,b:eb.value||'No photo',t:et.value});nophoto.hidden=!img}
+function vars_(){vars.innerHTML=[...V].map(x=>`<div class="row">${pic(x)}<div>${esc(x.n)}</div><button data-un="${P.indexOf(x)}">Unlink</button></div>`).join('')||'<p>None yet.</p>';
+const w=vq.value.toLowerCase().split(/\s+/).filter(Boolean);
+vres.innerHTML=w.length?P.filter(x=>x!==E&&!V.has(x)&&w.every(k=>x.n.toLowerCase().includes(k))).slice(0,15).map(x=>`<div class="row">${pic(x)}<div>${esc(x.n)}</div><button data-ln="${P.indexOf(x)}">Mark as variety</button></div>`).join('')||'<p>No matching product.</p>':''}
+function tidy(){const c={};P.forEach(x=>x.g&&(c[x.g]=(c[x.g]||0)+1));P.forEach(x=>{if(x.g&&c[x.g]<2)delete x.g})}
+function commit(){const n=en.value.trim().toUpperCase(),b=eb.value.trim().toUpperCase(),t=et.value.trim(),m=em.value.trim();
+if(!n||!b||!t){alert('Fill in the name, brand and type.');return}
+if(P.some(x=>x!==E&&x.n.toUpperCase()===n)){alert('That name is already listed. Change the size or flavour in the name.');return}
+const p=E||{};Object.assign(p,{n,b,t,m});for(const[k,x]of Object.entries({w:ew.value.trim(),u:eu.value,f:ef.value,o:eo.checked?1:0}))if(x)p[k]=x;else delete p[k];if(img)p.img=img;else delete p.img;if(!E)P.unshift(p);
+const g=p.g||'g'+Date.now().toString(36);P.forEach(x=>{if(x.g===g)delete x.g});if(V.size)[p,...V].forEach(x=>x.g=g);tidy();E=p;save();draw();return p}
+ok.onclick=()=>{if(commit())ed.close()};cancel.onclick=()=>ed.close();
+addv.onclick=()=>{const p=commit();if(p){open_(null,p);en.focus()}};
+del.onclick=()=>{if(confirm('Delete '+E.n+'?')){P.splice(P.indexOf(E),1);tidy();save();draw();ed.close()}};
+document.getElementById("new").onclick=()=>open_(null);
+cam.onclick=()=>{fc.value='';fc.click()};gal.onclick=()=>{fg.value='';fg.click()};nophoto.onclick=()=>{img='';paint()};
+const read=async file=>{try{return await shrink(file)}catch(e){alert('Could not read that photo. Try a JPG or PNG.')}};
+fc.onchange=fg.onchange=async e=>{const file=e.target.files[0];if(!file)return;const x=await read(file);if(x){img=x;paint()}};
+vq.oninput=vars_;
+ed.onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.ln){V.add(P[d.ln]);vq.value='';vars_()}if(d.un){V.delete(P[d.un]);vars_()}};
+list.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ph){cur=P[d.ph];one.value='';one.click()}if(d.e)open_(P[d.e])};
+list.onchange=e=>{P[e.target.dataset.i].m=e.target.value.trim();save()};
+one.onchange=async()=>{if(!one.files[0])return;const x=await read(one.files[0]);if(x){cur.img=x;save();draw()}};
+q.oninput=nop.onchange=draw;
+sync.onclick=async()=>{try{const seed=await fetch('seed-products.json',{cache:'no-store'}).then(r=>r.json());const byName=new Map(seed.filter(x=>x.img).map(x=>[x.n.toUpperCase(),x.img]));let n=0;const have=new Map(P.map(p=>[p.n.toUpperCase(),p]));
+seed.forEach(x=>{if(!x.img)return;const p=have.get(x.n.toUpperCase());if(p){if(!p.img||(x.img.startsWith('images/d4-')&&p.img!==x.img)){p.img=x.img;n++}}else if(x.x){const{x:_,...q}=x;P.unshift(q);n++}});
+save();draw();alert(n?`Added or updated ${n} products. Check them, then tap Publish to website.`:'All catalog photos are already synced.')}catch(e){alert('Could not load seed-products.json.')}};
+reset.onclick=()=>{if(confirm('Discard changes saved on this device?')){store('readwrite').delete('p').onsuccess=()=>location.reload()}};
+const crc=d=>{let c=-1;for(const x of d){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1))}return(c^-1)>>>0};
+function zip(files){const out=[],dir=[];let at=0,size=0;const head=a=>{const v=new DataView(new ArrayBuffer(a.reduce((t,[n])=>t+n,0)));let o=0;for(const[n,x]of a){n===2?v.setUint16(o,x,true):v.setUint32(o,x,true);o+=n}return new Uint8Array(v.buffer)};
+for(const[name,data]of files){const n=new TextEncoder().encode(name),c=crc(data),com=[[2,20],[2,0],[2,0],[2,0],[2,33],[4,c],[4,data.length],[4,data.length],[2,n.length],[2,0]];
+const l=head([[4,0x04034b50],...com]),d=head([[4,0x02014b50],[2,20],...com,[2,0],[2,0],[2,0],[4,0],[4,at]]);out.push(l,n,data);dir.push(d,n);at+=l.length+n.length+data.length;size+=d.length+n.length}
+return new Blob([...out,...dir,head([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,at],[2,0]])],{type:'application/zip'})}
+bk.onclick=()=>{const pics=new Map(),data=P.map(p=>{if(!p.img||!p.img.startsWith('data:'))return p;const bytes=Uint8Array.from(atob(p.img.split(',')[1]),c=>c.charCodeAt(0)),path=`images/${crc(bytes).toString(16)}-${bytes.length}.jpg`;pics.set(path,bytes);return{...p,img:path}});
+const a=document.createElement('a');a.href=URL.createObjectURL(zip([['products.json',new TextEncoder().encode(JSON.stringify(data))],...pics]));a.download='diamond-update.zip';a.click()};
+let ver=1,pw='';
+dl.onclick=async()=>{if(!pw)pw=prompt('Admin password')||'';if(!pw)return;dl.disabled=true;dl.textContent='Publishing…';
+const call=async(url,method,body)=>{const r=await fetch(url,{method,body,headers:{'x-password':pw}});if(!r.ok)throw r.status;return r.json()};
+try{for(const p of P)if(p.img&&p.img.startsWith('data:'))p.img=(await call('api/image','POST',await(await fetch(p.img)).blob())).path;
+ver=(await call('api/products','PUT',JSON.stringify({version:ver,products:P}))).version;
+if(db){store('readwrite').delete('p');store('readwrite').put(ver,'v')}draw();alert('Published. Customers can see your changes now.')}
+catch(e){if(e===401)pw='';save();alert(e===401?'Wrong password.':e===409?'The website was changed from another device. Tap Download backup, then Discard my changes, and redo your edits.':'Could not publish. Your changes are still on this device. Check your internet and try again.')}
+dl.disabled=false;dl.textContent='Publish to website'};
+const load=()=>fetch('products.json',{cache:'no-store'}).then(r=>{ver=+r.headers.get('X-Version')||1;if(db)store('readwrite').put(ver,'v');return r.json()}).then(d=>{P=d;draw()});
+const o=indexedDB.open('dt',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=load;o.onsuccess=()=>{db=o.result;const g=store('readonly').get('p');g.onsuccess=()=>{if(g.result){P=g.result;draw();const v=store('readonly').get('v');v.onsuccess=()=>ver=v.result||1}else load()}};
+</script></html>

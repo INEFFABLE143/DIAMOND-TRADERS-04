@@ -1,0 +1,18 @@
+:root{--bg:#f4f5fb;--card:#fff;--ink:#14163a;--mut:#666a85;--blue:#1534a0;--gold:#ffd23f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0a26;--card:#1a1844;--ink:#f1f1fb;--mut:#a9abc8;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;padding-bottom:90px}
+.brand{background:var(--blue);color:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px}.brand img{height:36px}
+main{max-width:960px;margin:auto;padding:12px}
+input,select,textarea{width:100%;padding:11px;margin:4px 0;border-radius:10px;border:1px solid #8885;background:var(--card);color:var(--ink);font:inherit}
+button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:#8882;color:var(--ink)}.go{background:var(--gold);color:#14163a}.wide{width:100%;padding:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.chips button{white-space:nowrap}.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card,.box{background:var(--card);border-radius:14px;padding:10px;box-shadow:0 2px 8px #0001}.box{margin:10px 0}
+.card{display:flex;flex-direction:column;gap:6px;position:relative}.card b{font-size:13px}small{color:var(--mut)}
+.pic{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#fff;display:grid;place-items:center;color:hsl(var(--h),60%,35%);font-weight:700}
+.fav{position:absolute;right:12px;top:12px;padding:4px 8px;background:#fffd;color:#d02a5a}
+.step{display:flex;gap:6px;align-items:center}.step input{text-align:center;margin:0;min-width:0}
+.line{display:flex;gap:10px;justify-content:space-between;align-items:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid #8883;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;background:none;font-size:12px}nav .on{color:var(--gold);background:var(--blue)}
+.track{display:flex;gap:4px;margin:8px 0}.track i{flex:1;height:6px;border-radius:9px;background:#8884}.track i.d{background:#20a46b}
+.pay{text-align:center}.pay img{width:100%;max-width:280px;background:#fff;border-radius:12px}.btn{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:10px;font-weight:600}a{color:inherit}summary{padding:10px 0;font-weight:600}

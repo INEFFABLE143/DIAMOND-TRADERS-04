@@ -13,3 +13,4 @@ dialog{width:min(520px,94vw);max-height:90vh;border:0;border-radius:18px;backgro
 #prev .pic{width:160px;height:160px;margin:auto}
 .tick input{width:auto}
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid #8883}.bar button{flex:1}
+.chips label{opacity:.9}.bar{max-width:none;margin:0;background:#1a1650;bottom:0;left:0;right:0}

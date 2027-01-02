@@ -7,7 +7,7 @@ const db = new Pool({ connectionString: DATABASE_URL });
 db.on('error', e => console.error(e.message)); // Neon closes idle connections
 
 // Only these files are public. Never serve the whole folder.
-const PUBLIC = ['index.html', 'admin.html', 'track.html', 'orders.html', 'shop.css', 'shop.js', 'admin.css', 'qr.png', 'common.js', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const PUBLIC = ['index.html', 'admin.html', 'track.html', 'orders.html', 'shop.css', 'shop.js', 'admin.css', 'qr.png', 'common.js', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo.png', 'favicon.ico', 'browserconfig.xml'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.xml': 'application/xml' };
 
 async function setup() {
@@ -43,7 +43,7 @@ async function handle(req, res) {
       const data = r ? r.bytes : fs.existsSync(disk) ? fs.readFileSync(disk) : null;
       return data ? send(res, 200, data, TYPES[path.extname(img[1])] || 'image/jpeg', { 'Cache-Control': 'public, max-age=31536000, immutable' }) : send(res, 404, '');
     }
-    return PUBLIC.includes(file) && fs.existsSync(path.join(__dirname, file)) ? send(res, 200, fs.readFileSync(path.join(__dirname, file)), TYPES[path.extname(file)]) : send(res, 404, 'Not found', 'text/plain');
+    return (PUBLIC.includes(file) || /^(icons|logos|ios|ios\/splash)\/[\w-]+\.(png|svg)$/.test(file)) && fs.existsSync(path.join(__dirname, file)) ? send(res, 200, fs.readFileSync(path.join(__dirname, file)), TYPES[path.extname(file)]) : send(res, 404, 'Not found', 'text/plain');
   }
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
   const recent = (fails.get(ip) || []).filter(t => Date.now() - t < 9e5);

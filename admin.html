@@ -1,13 +1,35 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#1534a0">
+<meta name="msapplication-TileColor" content="#1534a0">
+<meta name="msapplication-config" content="browserconfig.xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diamond Traders">
 
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Diamond Traders admin</title><link rel="stylesheet" href="admin.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="icon" type="image/png" sizes="24x24" href="icons/icon-24.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 
-<body><p><a href="orders.html">Orders and delivery status →</a></p><h2>Manage products</h2><p>Changes are saved on this device. To show them to customers, tap Publish to website.</p>
+<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.png">
+
+
+
+
+
+
+
+
+<link rel="apple-touch-icon" sizes="57x57" href="ios/apple-touch-57.png"><link rel="apple-touch-icon" sizes="60x60" href="ios/apple-touch-60.png"><link rel="apple-touch-icon" sizes="72x72" href="ios/apple-touch-72.png"><link rel="apple-touch-icon" sizes="76x76" href="ios/apple-touch-76.png"><link rel="apple-touch-icon" sizes="114x114" href="ios/apple-touch-114.png"><link rel="apple-touch-icon" sizes="144x144" href="ios/apple-touch-144.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="ios/splash/splash-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-1536x2048.png"><link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-2048x2732.png"><link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-640x1136.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="ios/splash/splash-750x1334.png"><title>Diamond Traders admin</title><link rel="stylesheet" href="admin.css">
+
+<body><div class="brand"><img src="logo.png" alt="Diamond Traders" style="max-width:220px"></div><p><a href="orders.html">Orders and delivery status →</a></p><h2>Manage products</h2><p>Changes are saved on this device. To show them to customers, tap Publish to website.</p>
 <p><button class="go" id="new">Add new product</button></p><datalist id="types"></datalist><datalist id="brands"></datalist>
 <div class="top"><input id="q" type="search" placeholder="Search name, brand or type"><div class="chips"><label><input type="checkbox" id="nop"> Only without photo</label><button id="sync">Sync catalog photos</button><button id="reset">Discard my changes</button></div></div>
 <div id="list"></div><input type="file" id="one" accept="image/*" hidden>
@@ -27,7 +49,7 @@
 let P=[],cur,db;types.innerHTML=TYPES.map(t=>`<option value="${esc(t)}">`).join('');
 const store=m=>db.transaction('d',m).objectStore('d');
 const save=()=>{if(db)store('readwrite').put(P,'p').onerror=()=>alert('Could not save on this device. Publish to website now.')};
-function draw(){const s=q.value.toLowerCase();list.innerHTML=P.map((p,i)=>{if(!(p.n+' '+p.b+' '+p.t).toLowerCase().includes(s)||(nop.checked&&p.img))return'';const k=p.g?P.filter(x=>x.g===p.g).length:0;return`<div class="row"><button data-ph="${i}" aria-label="Change photo">${pic(p)}</button><div>${esc(p.n)}<br><small>${esc(p.b)}, ${esc(p.t)}${k>1?`, ${k} varieties`:''}${p.o?', out of stock':''}</small></div><input data-i="${i}" value="${esc(p.m)}" placeholder="MRP" style="width:90px"><button data-e="${i}">Edit</button></div>`}).join('')}
+function draw(){const s=q.value.toLowerCase();list.innerHTML=P.map((p,i)=>{if(!(p.n+' '+p.b+' '+p.t).toLowerCase().includes(s)||(nop.checked&&p.img&&!broken.has(p.img)))return'';const k=p.g?P.filter(x=>x.g===p.g).length:0;return`<div class="row"><button data-ph="${i}" aria-label="Change photo">${pic(p)}</button><div>${esc(p.n)}<br><small>${esc(p.b)}, ${esc(p.t)}${k>1?`, ${k} varieties`:''}${p.o?', out of stock':''}</small></div><input data-i="${i}" value="${esc(p.m)}" placeholder="MRP" style="width:90px"><button data-e="${i}">Edit</button></div>`}).join('')}
 const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,420/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)};
 let E,img,V;
 function open_(p,base){E=p;img=p?p.img:'';const v=p||base||{};eh.textContent=p?'Edit product':'New product';en.value=v.n||'';eb.value=v.b||'';et.value=v.t||'';em.value=v.m||'';ew.value=v.w||'';eu.innerHTML='<option value="">Guess from name</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');eu.value=v.u||'';ef.value=p?p.f||'':'';eo.checked=!!(p&&p.o);

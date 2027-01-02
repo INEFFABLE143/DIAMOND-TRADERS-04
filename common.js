@@ -14,8 +14,9 @@ function unit(p) {
 }
 
 // Product photo, or a coloured tile with the brand name if there is no photo.
+const broken = new Set(); // photo files that failed to load
 const hue = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
 const tile = (label, h) => `<div class="pic" style="--h:${h}">${esc(label)}</div>`;
 const pic = p => p.img
-  ? `<img class="pic" src="${esc(p.img)}" alt="" loading="lazy" data-label="${esc(p.b)}" data-h="${hue(p.t)}" onerror="this.outerHTML=tile(this.dataset.label,this.dataset.h)">`
+  ? `<img class="pic" src="${esc(p.img)}" alt="" loading="lazy" data-label="${esc(p.b)}" data-h="${hue(p.t)}" onerror="broken.add(this.getAttribute('src'));this.outerHTML=tile(this.dataset.label,this.dataset.h)">`
   : tile(p.b, hue(p.t));

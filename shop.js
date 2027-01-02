@@ -10,7 +10,7 @@ const card = (first, group) => {
   const v = group && first.g ? P.filter(x => x.g === first.g) : [], p = v.length > 1 ? P[pick[first.g]] || first : first, i = P.indexOf(p);
   return `<div class="card">${pic(p)}<button class="fav" data-fav="${i}" aria-label="Favourite">${favs.includes(p.n) ? '♥' : '♡'}</button><b>${esc(p.n)}</b>${v.length > 1 ? `<select data-g="${esc(p.g)}" aria-label="Variety">${v.map(x => `<option value="${P.indexOf(x)}"${x === p ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>` : ''}<small>${[p.m && 'MRP ' + esc(p.m), p.w && 'Our rate ' + esc(p.w), unit(p) && 'per ' + esc(unit(p))].filter(Boolean).join(', ')}</small>${step(p, i)}</div>`;
 };
-const grid = l => l.length ? `<div class="grid">${l.slice(0, show).map(p => card(p, type !== '♥' && !q)).join('')}</div>${l.length > show ? '<p><button class="wide" data-more="1">Show more</button></p>' : ''}` : '<p>Nothing here yet.</p>';
+const grid = l => l.length ? `<div class="pgrid">${l.slice(0, show).map(p => card(p, type !== '♥' && !q)).join('')}</div>${l.length > show ? '<p><button class="wide" data-more="1">Show more</button></p>' : ''}` : '<p>Nothing here yet.</p>';
 function dashboard() {
   const feat = (k, h) => { const l = P.filter(p => p.f === k); return l.length ? `<h3>${h}</h3><div class="pgrid">${l.map(p => card(p)).join('')}</div>` : '' };
   return feat('offer', 'Offers') + feat('new', 'New arrivals') + '<h3>Shop by type</h3><div class="tiles">' + [...new Set(P.map(p => p.t))].map(x => `<button class="t" data-type="${esc(x)}">${svg(/Tea|Coffee|Drink/.test(x) ? 'cup' : /Cand|Choc|Jelly|Gum|Sour/.test(x) ? 'candy' : 'box')}<span>${esc(x)}</span><small>${P.filter(p => p.t === x).length} items</small></button>`).join('') + '</div>';
@@ -37,15 +37,25 @@ const done = () => last ? `<h2>✅ Order #${last.id} placed</h2>${payBox()}<p><a
 const STEPS = ['received', 'confirmed', 'packed', 'out', 'delivered'];
 function ordersView() { return '<h2>My orders</h2><button data-notify="1">Turn on notifications</button>' + (orders.length ? orders.map(o => `<div class="box"><div class="line"><b>Order #${o.id}</b><b>${esc(o.label)}</b></div>${STEPS.includes(o.status) ? `<div class="track">${STEPS.map((s, i) => `<i class="${i <= STEPS.indexOf(o.status) ? 'd' : ''}"></i>`).join('')}</div>` : ''}<small style="white-space:pre-line">${esc(o.items)}</small><p>${o.amount ? '<b>Bill: ₹' + esc(o.amount.replace('₹', '')) + '</b><br>' : ''}${esc(o.payment)}<br>${o.date ? 'New date: ' + esc(o.date) + '<br>' : ''}${esc(o.note)}</p>${['cancelled', 'delivered'].includes(o.status) ? '' : `<details><summary>QR PAYMENTS ACCEPTED</summary>${payBox()}</details>`}${o.lines.length ? `<button class="go" data-re="${o.id}">Order again</button> ` : ''}${o.canCancel ? `<button data-cancel="${o.id}">Cancel order</button>` : ''}</div>`).join('') : '<p>No orders from this device yet.</p>') }
 const help = () => '<h2>Diamond Traders</h2><div class="box">No. 7, 2nd Main, Bilal Nagar, Bangalore 560045<p><a href="tel:+919900029404">Call 9900029404</a></p><p><a href="https://wa.me/919900029404">Chat on WhatsApp</a></p></div><div class="box">You can cancel an order until it is packed.</div>';
+let item = '', restoring = false;
+function productView() {
+  const p = P.find(x => x.n === item); if (!p) return home();
+  const vars = p.g ? P.filter(x => x.g === p.g && x !== p) : [], more = P.filter(x => x.b === p.b && x !== p && !vars.includes(x)).slice(0, 6);
+  const list = (h, l) => l.length ? `<h3>${h}</h3><div class="pgrid">${l.map(x => card(x)).join('')}</div>` : '';
+  return `<div class="box detail">${pic(p)}<h2>${esc(p.n)}</h2><p>${esc(p.b)} · ${esc(p.t)}</p><p>${[p.m && 'MRP ' + esc(p.m), p.w && 'Our rate ' + esc(p.w), unit(p) && 'Sold by ' + esc(unit(p))].filter(Boolean).join(' · ')}</p>${step(p, P.indexOf(p))}<p><button class="wide" data-go="cart">View cart (${count()})</button></p></div>` + list('Other varieties', vars) + list('More from ' + esc(p.b), more);
+}
 function draw() {
-  v.innerHTML = { home, done, cart: cartView, orders: ordersView, help }[view]();
+  const key = JSON.stringify([view, type, item]), s = history.state;
+  if (!s) history.replaceState({ key, view, type, item, depth: 0 }, '');
+  else if (!restoring && s.key !== key) { history.pushState({ key, view, type, item, depth: s.depth + 1 }, ''); scrollTo(0, 0) }
+  v.innerHTML = (history.state.depth ? '<button class="back" data-back="1">← Back</button>' : '') + { home, done, cart: cartView, orders: ordersView, help, product: productView }[view]();
   nav.innerHTML = [['menu', 'menu', 'Menu'], ['home', 'home', 'Shop'], ['search', 'search', 'Search'], ['favs', 'heart', 'Favourites'], ['cart', 'bag', 'Cart'], ['orders', 'truck', 'My orders'], ['help', 'phone', 'Help & call']].map(([k, i, l]) => `<button class="${k === view ? 'on' : ''}" data-${k === 'menu' ? 'menu="1"' : `go="${k}"`} title="${l}" aria-label="${l}">${svg(i)}<span>${l}</span>${k === 'cart' && count() ? `<i>${count()}</i>` : ''}</button>`).join('');
 }
 async function load() { if (!mine.length) return; try { orders = (await post('api/status', { orders: mine })).sort((a, b) => b.id - a.id); if (view === 'orders' && !document.querySelector('details[open]')) draw() } catch (e) { } }
 function go(k) {
   nav.classList.remove('open');
-  if (k === 'search' || k === 'favs') { view = 'home'; type = k === 'favs' ? '♥' : ''; q = ''; location.hash = 'home'; draw(); scrollTo(0, 0); if (k === 'search') document.getElementById('q').focus(); return }
-  view = k; location.hash = k; draw(); scrollTo(0, 0); if (k === 'orders') load() }
+  if (k === 'search' || k === 'favs') { view = 'home'; type = k === 'favs' ? '♥' : ''; q = ''; draw(); scrollTo(0, 0); if (k === 'search') document.getElementById('q').focus(); return }
+  view = k; draw(); scrollTo(0, 0); if (k === 'orders') load() }
 function qty(i, n) { const k = P[i].n; n = Math.max(0, n | 0); n ? cart[k] = n : delete cart[k]; put('cart', cart); const y = scrollY; draw(); scrollTo(0, y) }
 async function notify() {
   try {
@@ -59,6 +69,7 @@ document.onclick = async e => {
   if (!e.target.closest('#nav')) nav.classList.remove('open');
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.menu) return nav.classList.toggle('open');
+  if (d.back) return history.back();
   if (d.go) go(d.go); else if (d.add) qty(d.add, (cart[P[d.add].n] || 0) + +d.d);
   else if (d.fav) { const n = P[d.fav].n; favs = favs.includes(n) ? favs.filter(x => x !== n) : [...favs, n]; put('favs', favs); draw() }
   else if ('type' in d) { type = d.type; show = 60; draw() } else if (d.more) { show += 60; res.innerHTML = results() } else if (d.notify) notify(); else if (d.copy) { navigator.clipboard?.writeText('gpay-11265858965@okbizaxis').then(() => b.textContent = 'Copied').catch(() => { }) }
@@ -77,6 +88,11 @@ document.onsubmit = async e => {
   catch (x) { b.disabled = false; alert(x === 429 ? 'Too many orders. Try again in an hour.' : 'Could not place the order. Check your details and internet.') }
 };
 fetch('products.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json() }).then(x => { P = x; for (const n in cart) if (!find(n) || find(n).o) delete cart[n]; const h = location.hash.slice(1); view = ['cart', 'orders', 'help'].includes(h) ? h : 'home'; draw(); load() }).catch(e => { console.error(e); v.textContent = 'Could not load the shop. Check your internet and refresh.' })
-window.onhashchange = () => { const h = location.hash.slice(1) || 'home'; if (h !== view && ['home', 'cart', 'orders', 'help', 'done'].includes(h)) { view = h; draw() } };
 setInterval(load, 60000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+window.onpopstate = e => { const s = e.state; if (!s || !P.length) return; ({ view, type, item } = s); restoring = true; draw(); restoring = false };
+v.addEventListener('click', e => {
+  const t = e.target.closest('.card .pic, .card > b'); if (!t) return;
+  item = P[t.closest('.card').querySelector('[data-fav]').dataset.fav].n; view = 'product'; draw();
+});

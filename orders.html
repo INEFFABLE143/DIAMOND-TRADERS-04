@@ -1,13 +1,32 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orders</title><link rel="stylesheet" href="admin.css">
-
-<body><div class="brand"><img src="logo.png" alt="Diamond Traders" style="max-width:220px"></div><p><a href="admin.html">← Products</a></p><h2>Orders and delivery</h2><form id="f" class="row"><input id="pw" type="password" placeholder="Admin password" required><button class="go">Show orders</button></form><p id="msg"></p><div id="list"></div>
+<body><div class="brand"><img src="logo.png" alt="Diamond Traders" style="max-width:220px"></div><nav class="tabs"><a href="./">Shop</a><a href="admin.html">Products</a><a href="orders.html">Orders</a></nav>
+<form id="f" class="row"><input id="pw" type="password" placeholder="Admin password" required><button class="go">Show orders</button></form><p id="msg"></p>
+<div id="tools" hidden><div class="stats" id="stats"></div><details class="box"><summary>Items to pack (all open orders)</summary><div id="pack"></div></details>
+<input id="q" type="search" placeholder="Search shop, area, phone or order number" style="width:100%"><select id="flt"><option value="open">Open orders</option><option value="">All orders</option></select><p><button id="csv">Download CSV</button> <button id="ref">Refresh</button></p></div>
+<div id="list"></div><pre id="slip" hidden></pre>
 <script src="common.js"></script><script>
 const S={received:'Order received',confirmed:'Order confirmed',packed:'Packed',out:'Out for delivery',delayed:'Delivery delayed',postponed:'Delivery postponed',delivered:'Delivered',cancelled:'Cancelled'};
+let D=[],dirty=false;
+for(const[k,x]of Object.entries(S))flt.add(new Option(x,k));
 const call=async(method,d)=>{const r=await fetch('api/orders',{method,headers:{'x-password':pw.value},body:d&&JSON.stringify(d)});if(!r.ok)throw r.status;return r.json()};
 const fail=e=>msg.textContent=e===401?'Wrong password.':e===429?'Too many wrong tries. Wait 15 minutes.':'Could not reach the server. Try again.';
-async function load(){try{const d=await call('GET');msg.textContent=d.length?'':'No orders yet.';list.innerHTML=d.map(o=>`<div class="row" data-id="${o.id}"><div><b>#${o.id} ${esc(o.shop)}</b>, ${esc(o.area)}<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> ${esc(o.address)}<br>${esc(o.payment)} ${esc(o.slot)}<br><small style="white-space:pre-line">${esc(o.items)}</small><br><small>${o.push?'Notifications on':'Notifications off'}</small></div>
-<select aria-label="Status">${Object.entries(S).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select><input type="date" value="${esc(o.date)}" aria-label="New delivery date"><input class="amt" placeholder="Bill amount ₹" value="${esc(o.amount)}"><input class="note" maxlength="200" placeholder="Note to customer" value="${esc(o.note)}"><button class="go">Update</button></div>`).join('')}catch(e){fail(e)}}
-f.onsubmit=e=>{e.preventDefault();load()};
-list.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.row');b.disabled=true;
-try{const x=await call('PATCH',{id:+r.dataset.id,status:r.querySelector('select').value,date:r.querySelector('[type=date]').value,note:r.querySelector('.note').value,amount:r.querySelector('.amt').value});msg.textContent=`Order #${r.dataset.id} updated. `+(x.notified?'Notification sent.':'No notification sent; tell the customer on WhatsApp.');b.textContent='Updated'}catch(e){fail(e)}b.disabled=false};
+const open_=o=>!['delivered','cancelled'].includes(o.status);
+const money=o=>parseFloat(String(o.amount).replace(/[^\d.]/g,''))||0;
+const today=o=>new Date(o.created).toDateString()===new Date().toDateString();
+function draw(){
+const t=D.filter(today);
+stats.innerHTML=[['New',D.filter(o=>o.status==='received').length],['Open',D.filter(open_).length],['Orders today',t.length],['Billed on today’s orders','₹'+t.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+money(o),0)]].map(([h,n])=>`<div class="box">${h}<strong>${n}</strong></div>`).join('');
+const need={};D.filter(o=>['received','confirmed'].includes(o.status)).forEach(o=>o.lines.forEach(l=>{const k=l.n+(l.u?' ('+l.u+')':'');need[k]=(need[k]||0)+l.q}));
+pack.innerHTML=Object.entries(need).sort().map(([n,c])=>`<div class="line"><span>${esc(n)}</span><b>${c}</b></div>`).join('')||'<p>Nothing to pack.</p>';
+const s=q.value.toLowerCase(),l=D.filter(o=>(flt.value==='open'?open_(o):!flt.value||o.status===flt.value)&&`#${o.id} ${o.shop} ${o.area} ${o.phone}`.toLowerCase().includes(s));
+list.innerHTML=l.map(o=>`<div class="box" data-id="${o.id}"><b>#${o.id} ${esc(o.shop)}</b>, ${esc(o.area)}<br><small>${new Date(o.created).toLocaleString('en-IN')}</small><p>${esc(o.address)}<br>${esc(o.payment)} ${esc(o.slot)}</p><p style="white-space:pre-line">${esc(o.items)}</p>
+<p class="tabs"><a href="tel:${esc(o.phone)}">Call</a><a href="https://wa.me/91${esc(o.phone)}?text=${encodeURIComponent(`Diamond Traders: order #${o.id} is ${S[o.status].toLowerCase()}.`)}" target="_blank" rel="noopener">WhatsApp</a></p>
+<select aria-label="Status">${Object.entries(S).map(([k,x])=>`<option value="${k}"${k===o.status?' selected':''}>${x}</option>`).join('')}</select><input type="date" value="${esc(o.date)}" aria-label="New delivery date"><input class="amt" inputmode="decimal" placeholder="Bill amount ₹" value="${esc(o.amount)}"><input class="note" maxlength="200" placeholder="Note to customer" value="${esc(o.note)}"><p><button class="go" data-a="save">Update</button> <button data-a="print">Print packing slip</button></p></div>`).join('')||'<p>No orders here.</p>';dirty=false}
+async function load(){try{D=await call('GET');msg.textContent='';f.hidden=true;tools.hidden=false;draw()}catch(e){fail(e);if(e===401)f.hidden=false}}
+f.onsubmit=e=>{e.preventDefault();load()};ref.onclick=load;q.oninput=flt.onchange=draw;list.oninput=()=>dirty=true;
+setInterval(()=>{if(!tools.hidden&&!dirty&&!document.hidden)load()},60000);
+list.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('[data-id]'),o=D.find(x=>x.id===+r.dataset.id);
+if(b.dataset.a==='print'){slip.textContent=`DIAMOND TRADERS  9900029404\nOrder #${o.id}\n${o.shop}, ${o.area}\n${o.address}\n${o.phone}\n${o.payment}\n\n${o.items}\n\nBill amount: ${o.amount}`;window.print();return}
+b.disabled=true;try{const x=await call('PATCH',{id:o.id,status:r.querySelector('select').value,date:r.querySelector('[type=date]').value,note:r.querySelector('.note').value,amount:r.querySelector('.amt').value});await load();msg.textContent=`Order #${o.id} updated. `+(x.notified?'Notification sent.':'No notification sent; tell the customer on WhatsApp.');scrollTo(0,0)}catch(e){fail(e);b.disabled=false}};
+csv.onclick=()=>{const c=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Order','Date','Shop','Area','Phone','Status','Amount','Items'],...D.map(o=>[o.id,new Date(o.created).toLocaleDateString('en-IN'),o.shop,o.area,o.phone,S[o.status],o.amount,o.items])].map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='orders.csv';a.click()};
 </script></html>

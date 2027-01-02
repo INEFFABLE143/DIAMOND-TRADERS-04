@@ -58,3 +58,8 @@ body.shop{padding:14px 14px 40px 90px}
 h2,h3{margin:14px 0 10px}p{margin:8px 0}#q{margin:0}
 @media(max-width:600px){body.shop{padding:8px 8px 40px 70px}.rail{left:6px;top:6px;bottom:6px;width:56px;padding:5px}.pgrid,.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.banner{padding:14px}.banner img{width:150px}.c{grid-column:1/-1}}
 .row button:has(.pic){padding:0;border:0;background:none;border-radius:10px}
+.back{margin-bottom:10px}.card .pic,.card>b{cursor:pointer}.detail .pic{max-height:300px}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs a{flex:1;text-align:center;padding:12px;border-radius:99px;background:#ffffff17;border:1px solid #ffffff26;font-weight:600}
+.ehead{position:sticky;top:-16px;z-index:3;display:flex;justify-content:space-between;background:var(--bg);padding:10px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stats .box{margin:0}.stats strong{margin:0;font-size:26px}
+@media print{body>*:not(#slip){display:none!important}body{background:#fff!important;color:#000!important}#slip{display:block!important;white-space:pre-wrap;font:14px monospace}}
